@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox Intelligence Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #1a1a1a;
+    --white: #ffffff;
+    --off-white: #f5f4f2;
+    --pink: #e040fb;
+    --pink-light: #f3d6fa;
+    --pink-pale: #fdf5ff;
+    --plum: #6a1b7a;
+    --plum-dark: #200628;
+    --plum-light: #9c27b0;
+    --muted: #777777;
+    --warm-gray: #e0dbd8;
+    --text-dark: #1a1a1a;
+    --sidebar-bg: linear-gradient(170deg, #fdf5ff 0%, #f0d8fa 100%);
+    --radius-card: 14px;
+    --radius-pill: 50px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-hover: 0 4px 20px rgba(224,64,251,0.14);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body { font-family: 'Inter', sans-serif; background: var(--off-white); color: var(--text-dark); font-size: 15px; line-height: 1.6; min-height: 100%; display: flex; flex-direction: column; }
+
+  /* ── HERO HEADER ── */
+  .hero-header {
+    background: linear-gradient(135deg, #fdf5ff 0%, #f3d6fa 45%, #e8c8f5 100%);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .hero-header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(224,64,251,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -80px;
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(156,39,176,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 32px 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-text-block { flex: 1; min-width: 260px; }
+  .hero-eyebrow {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-bottom: 12px; display: block;
+  }
+  .hero-h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #6a1b7a 0%, #c800e8 45%, #9c27b0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(17px, 1.9vw, 21px);
+    color: var(--plum);
+    line-height: 1.6;
+    max-width: 480px;
+  }
+  .hero-stats-block {
+    display: flex;
+    gap: 0;
+    border-left: 1px solid rgba(106,27,122,0.15);
+    flex-shrink: 0;
+  }
+  .hero-stat {
+    padding: 8px 28px;
+    text-align: center;
+    border-right: 1px solid rgba(106,27,122,0.15);
+  }
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700;
+    color: var(--plum); display: block; line-height: 1; margin-bottom: 4px;
+  }
+  .hero-stat-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #9a60aa; }
+  .hero-divider { height: 2px; background: linear-gradient(90deg, var(--pink), transparent); }
+
+  /* ── SESSION BAR ── */
+  .session-bar {
+    background: rgba(106,27,122,0.06);
+    border-bottom: 1px solid rgba(106,27,122,0.12);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .session-bar-left { display: flex; align-items: center; gap: 10px; }
+  .session-bar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #9a60aa; }
+  .session-bar-name {
+    font-size: 12px; font-weight: 500; color: var(--plum);
+    background: rgba(224,64,251,0.1); border: 1px solid rgba(224,64,251,0.3);
+    padding: 3px 12px; border-radius: 99px;
+    max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .session-bar-name:hover { background: rgba(224,64,251,0.18); border-color: var(--pink); }
+  .btn-ghost-light {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #9a60aa; background: none;
+    border: 1px solid rgba(106,27,122,0.2);
+    padding: 4px 12px; border-radius: 99px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-ghost-light:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ── TAB BAR ── */
+  .tabbar {
+    background: var(--white);
+    border-bottom: 2px solid #ede8f0;
+    padding: 0 24px;
+    display: flex;
+    flex-shrink: 0;
+    z-index: 40;
+  }
+  .tabbar-btn {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 20px 12px; border: none; background: transparent;
+    cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .tabbar-btn:hover { color: var(--plum-light); }
+  .tabbar-btn.active { color: var(--plum); border-bottom-color: var(--pink); }
+  .tabbar-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--pink-light); color: var(--plum);
+    font-size: 9px; font-weight: 700; flex-shrink: 0;
+  }
+  .tabbar-btn.active .tabbar-num { background: var(--pink); color: var(--white); }
+
+  /* ── APP BODY ── */
+  .app-body { display: flex; flex-direction: column; flex: 1; }
+
+  /* ── SPLIT ── */
+  .split-body { display: flex; flex: 1; min-height: 680px; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 340px; min-width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid #e0d0ea;
+    display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+  }
+  .sidebar-head { padding: 18px 18px 12px; border-bottom: 1px solid #e0d0ea; flex-shrink: 0; }
+  .sidebar-head-label { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--plum-light); margin-bottom: 10px; }
+  .sidebar-add-row { display: flex; gap: 8px; }
+  .sidebar-input {
+    flex: 1; border: 1.5px solid #d8c8e8; border-radius: 10px; padding: 8px 12px;
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dark);
+    background: rgba(255,255,255,0.7); outline: none; transition: border-color 0.2s;
+    resize: none; min-height: 60px; line-height: 1.4;
+  }
+  .sidebar-input:focus { border-color: var(--pink); background: var(--white); }
+  .sidebar-input::placeholder { color: #bbb; font-size: 12px; }
+  .btn-add {
+    background: var(--pink); color: var(--white); border: none; border-radius: 10px;
+    padding: 8px 14px; font-size: 20px; cursor: pointer; transition: background 0.15s;
+    align-self: flex-end; flex-shrink: 0; line-height: 1;
+  }
+  .btn-add:hover { background: var(--plum-light); }
+  .sidebar-progress { padding: 10px 18px; border-bottom: 1px solid #e0d0ea; flex-shrink: 0; }
+  .sidebar-progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .sidebar-progress-text { font-size: 11px; font-weight: 500; color: var(--plum); }
+  .sidebar-progress-pct { font-size: 11px; font-weight: 700; color: var(--plum); }
+  .sidebar-progress-track { height: 5px; background: rgba(106,27,122,0.12); border-radius: 99px; overflow: hidden; }
+  .sidebar-progress-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--plum-light)); border-radius: 99px; transition: width 0.4s ease; }
+  .sidebar-list { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .sidebar-list::-webkit-scrollbar { width: 4px; }
+  .sidebar-list::-webkit-scrollbar-thumb { background: #d8c8e8; border-radius: 99px; }
+  .reply-row { background: rgba(255,255,255,0.75); border: 1px solid #e0d0ea; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; cursor: pointer; transition: all 0.15s; position: relative; }
+  .reply-row:hover { background: var(--white); border-color: var(--pink-light); box-shadow: var(--shadow); }
+  .reply-row.active { background: var(--white); border-color: var(--pink); box-shadow: 0 2px 12px rgba(224,64,251,0.12); }
+  .reply-row.tagged { border-left: 3px solid var(--pink); }
+  .reply-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+  .reply-row-num { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); flex-shrink: 0; }
+  .reply-row-del { background: none; border: none; cursor: pointer; color: #ccc; font-size: 13px; padding: 0 2px; transition: color 0.15s; flex-shrink: 0; }
+  .reply-row-del:hover { color: #e55; }
+  .reply-row-text { font-size: 12px; font-style: italic; color: #444; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .reply-row-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .reply-row-tag { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 99px; }
+  .reply-row-tag.cat { background: var(--black); color: var(--white); }
+  .reply-row-tag.theme { background: var(--pink); color: var(--white); }
+  .reply-row-tag.empty { background: #ece8e8; color: #aaa; }
+  .sidebar-empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .sidebar-empty-icon { font-size: 32px; margin-bottom: 10px; }
+  .sidebar-empty p { font-size: 12px; line-height: 1.6; }
+
+  /* ── MAIN PANEL ── */
+  .main-panel { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .main-panel::-webkit-scrollbar { width: 5px; }
+  .main-panel::-webkit-scrollbar-thumb { background: #ddd; border-radius: 99px; }
+  .panel-view { display: none; flex: 1; }
+  .panel-view.active { display: flex; flex-direction: column; }
+
+  /* DETAIL */
+  .panel-detail { padding: 40px 48px; }
+  .panel-detail-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--pink); margin-bottom: 8px; }
+  .panel-detail-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(20px, 2.4vw, 26px); color: var(--text-dark); line-height: 1.5; border-left: 3px solid var(--pink); padding: 18px 24px; background: var(--pink-pale); border-radius: 0 12px 12px 0; margin-bottom: 32px; }
+  .panel-detail-section { margin-bottom: 28px; }
+  .panel-detail-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .pill { font-size: 13px; font-weight: 500; padding: 7px 18px; border-radius: 99px; border: 1.5px solid var(--warm-gray); background: var(--white); color: #555; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .pill:hover { border-color: var(--pink); color: var(--plum); }
+  .pill.selected-cat { background: var(--black); border-color: var(--black); color: var(--white); }
+  .pill.selected-theme { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  .notes-wrap { margin-top: 10px; }
+  .notes-wrap label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 8px; }
+  .notes-input { width: 100%; border: 1.5px solid var(--warm-gray); border-radius: 10px; padding: 12px 16px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text-dark); resize: none; outline: none; transition: border-color 0.2s; line-height: 1.5; background: var(--off-white); min-height: 72px; }
+  .notes-input:focus { border-color: var(--pink); background: var(--white); }
+  .notes-input::placeholder { color: #bbb; }
+  .panel-detail-actions { display: flex; gap: 10px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #ede8f0; flex-wrap: wrap; }
+
+  /* EMPTY */
+  .panel-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 40px; }
+  .panel-empty-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--pink-pale); border: 2px solid var(--pink-light); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
+  .panel-empty h3 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .panel-empty p { font-size: 14px; color: var(--muted); max-width: 320px; line-height: 1.6; margin-bottom: 24px; }
+
+  /* DASHBOARD */
+  .panel-dashboard { padding: 32px 36px; }
+  .panel-header { margin-bottom: 28px; }
+  .panel-eyebrow { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: var(--pink); font-weight: 600; margin-bottom: 4px; }
+  .panel-title { font-family: 'Playfair Display', serif; font-size: clamp(22px, 3vw, 32px); font-weight: 700; margin-bottom: 4px; }
+  .panel-desc { font-size: 14px; color: var(--muted); }
+  .panel-sep { height: 2px; background: var(--pink); width: 60px; margin: 12px 0 24px; }
+  .dash-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 28px; }
+  .dash-stat { background: var(--white); border-radius: 12px; padding: 18px 16px; text-align: center; border: 1px solid #ede8f0; box-shadow: var(--shadow); }
+  .dash-stat-num { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700; color: var(--pink); line-height: 1; margin-bottom: 6px; }
+  .dash-stat-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .dash-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dash-chart-card { background: var(--white); border-radius: 12px; padding: 20px; border: 1px solid #ede8f0; box-shadow: var(--shadow); }
+  .dash-chart-card h4 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 16px; }
+  .bar-item { margin-bottom: 12px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .bar-count { color: var(--pink); font-weight: 700; }
+  .bar-track { height: 7px; background: var(--pink-light); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--plum-light)); border-radius: 99px; transition: width 0.5s ease; }
+
+  /* REPORT */
+  .panel-report { padding: 32px 36px; }
+  .report-summary-box { background: var(--black); border-radius: 14px; padding: 22px 26px; margin-bottom: 24px; position: relative; overflow: hidden; }
+  .report-summary-box::after { content: ''; position: absolute; bottom: -20px; right: -20px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(224,64,251,0.3) 0%, transparent 70%); pointer-events: none; }
+  .report-summary-label { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--pink); margin-bottom: 8px; }
+  .report-summary-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(15px, 2vw, 18px); line-height: 1.55; color: var(--white); }
+  .insight-block { border-left: 3px solid var(--pink); padding: 13px 18px; margin-bottom: 12px; background: var(--pink-pale); border-radius: 0 10px 10px 0; }
+  .insight-block-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pink); margin-bottom: 4px; }
+  .insight-block p { font-size: 13px; line-height: 1.6; color: var(--text-dark); }
+  .report-export-head { margin-top: 32px; padding-top: 24px; border-top: 1px solid #ede8f0; }
+  .report-export-head h4 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; }
+  .report-export-head p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .report-textarea { width: 100%; min-height: 240px; border: 1.5px solid var(--warm-gray); border-radius: 12px; padding: 16px; font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.7; color: var(--text-dark); resize: vertical; outline: none; background: var(--off-white); margin-bottom: 14px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: var(--radius-pill); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { background: #333; }
+  .btn-pink { background: var(--pink); color: var(--white); }
+  .btn-pink:hover { background: var(--plum-light); }
+  .btn-outline { background: transparent; color: var(--text-dark); border: 1.5px solid var(--warm-gray); }
+  .btn-outline:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    background: linear-gradient(135deg, #fdf5ff 0%, #f0d0fa 45%, #e8c8f5 100%);
+    position: relative; overflow: hidden; flex-shrink: 0;
+    padding: 72px 32px;
+    text-align: center;
+    border-top: 2px solid var(--pink);
+  }
+  .cta-section::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(224,64,251,0.18) 0%, transparent 65%); pointer-events: none; }
+  .cta-section::after { content: ''; position: absolute; bottom: -40px; right: -60px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(156,39,176,0.12) 0%, transparent 65%); pointer-events: none; }
+  .cta-inner { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+  .cta-eyebrow { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; color: var(--plum-light); margin-bottom: 16px; display: block; }
+  .cta-h2 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(26px, 4vw, 44px); color: var(--plum); line-height: 1.2; margin-bottom: 20px; }
+  .cta-divider { width: 48px; height: 2px; background: var(--pink); margin: 0 auto 20px; }
+  .cta-body { font-size: 15px; color: #5a3a66; line-height: 1.7; max-width: 480px; margin: 0 auto 32px; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #e040fb 0%, #c800e8 40%, #6a1b7a 100%);
+    color: var(--white); font-family: 'Inter', sans-serif;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 16px 40px; border-radius: 99px; border: none; cursor: pointer;
+    text-decoration: none; transition: opacity 0.2s;
+    box-shadow: 0 4px 28px rgba(224,64,251,0.4);
+  }
+  .cta-btn:hover { opacity: 0.88; }
+  .cta-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 14px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--white);
+    border-top: 1px solid #ede8f0;
+    padding: 28px 32px;
+    flex-shrink: 0;
+  }
+  .footer-inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .footer-logo { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dark); }
+  .footer-links { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .footer-link { font-size: 12px; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+  .footer-link:hover { color: var(--pink); }
+  .footer-sep { color: #ccc; font-size: 10px; }
+  .footer-legal { font-size: 11px; color: #aaa; text-align: center; line-height: 1.7; max-width: 580px; }
+
+  /* ── SESSIONS MODAL ── */
+  .sessions-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .sessions-modal.open { display: flex; }
+  .sessions-panel { background: var(--white); border-radius: 20px; padding: 32px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .sessions-panel h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 4px; }
+  .sessions-panel > p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+  .session-new-row { display: flex; gap: 10px; margin-bottom: 22px; }
+  .session-new-row input { flex: 1; border: 1.5px solid var(--warm-gray); border-radius: 10px; padding: 10px 14px; font-family: 'Inter', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .session-new-row input:focus { border-color: var(--pink); }
+  .sessions-list { display: flex; flex-direction: column; gap: 8px; }
+  .session-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid var(--warm-gray); border-radius: 12px; cursor: pointer; transition: all 0.15s; }
+  .session-item:hover { border-color: var(--pink); box-shadow: var(--shadow-hover); }
+  .session-item.current { border-color: var(--pink); background: var(--pink-pale); }
+  .session-item-icon { font-size: 18px; flex-shrink: 0; }
+  .session-item-info { flex: 1; min-width: 0; }
+  .session-item-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-item-meta { font-size: 12px; color: var(--muted); }
+  .session-item-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pink); background: var(--pink-light); padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+  .session-del-btn { background: none; border: none; cursor: pointer; color: #ccc; font-size: 14px; padding: 4px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
+  .session-del-btn:hover { color: #e55; }
+
+  /* ── CONFETTI CANVAS ── */
+  #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9000; }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--black); color: var(--white); padding: 12px 24px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 500; z-index: 9999; transition: transform 0.3s ease; white-space: nowrap; border-left: 3px solid var(--pink); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── MOBILE ── */
+  @media(max-width: 680px) {
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e0d0ea; max-height: 260px; }
+    .split-body { flex-direction: column; }
+    .panel-detail, .panel-dashboard, .panel-report { padding: 20px 16px; }
+    .hero-stats-block { display: none; }
+    .hero-inner { padding: 28px 20px 20px; }
+    .tabbar { padding: 0 8px; overflow-x: auto; }
+    .tabbar-btn { padding: 12px 12px 10px; font-size: 10px; }
+    .dash-stats { grid-template-columns: repeat(2,1fr); }
+    .dash-charts { grid-template-columns: 1fr; }
+    .session-bar { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ── HERO HEADER ── -->
+<header class="hero-header">
+  <div class="hero-inner">
+    <div class="hero-text-block">
+      <span class="hero-eyebrow">Strategic Email Analysis</span>
+      <h1 class="hero-h1">Inbox Intelligence Tool</h1>
+      <p class="hero-sub">Turn email replies into messaging insights, content ideas, and future revenue opportunities.</p>
+    </div>
+    <div class="hero-stats-block">
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="stat-total">0</span>
+        <span class="hero-stat-label">Replies</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="stat-tagged">0</span>
+        <span class="hero-stat-label">Tagged</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="stat-themes">0</span>
+        <span class="hero-stat-label">Themes</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-divider"></div>
+  <!-- Session bar lives at bottom of hero -->
+  <div class="session-bar">
+    <div class="session-bar-left">
+      <span class="session-bar-label">Session</span>
+      <span class="session-bar-name" id="nav-session-name" onclick="openSessions()">Default Session</span>
+    </div>
+    <button class="btn-ghost-light" onclick="openSessions()">Manage Sessions</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <button class="tabbar-btn active" id="btn-tab-add" onclick="switchTab('tab-add')">
+      <span class="tabbar-num">1</span><span>Add Replies</span>
+    </button>
+    <button class="tabbar-btn" id="btn-tab-categorise" onclick="switchTab('tab-categorise')">
+      <span class="tabbar-num">2</span><span>Categorise</span>
+    </button>
+    <button class="tabbar-btn" id="btn-tab-dashboard" onclick="switchTab('tab-dashboard')">
+      <span class="tabbar-num">3</span><span>Dashboard</span>
+    </button>
+    <button class="tabbar-btn" id="btn-tab-report" onclick="switchTab('tab-report')">
+      <span class="tabbar-num">4</span><span>Revenue Report</span>
+    </button>
+  </div>
+
+  <!-- SPLIT BODY -->
+  <div class="split-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-head-label">Your replies</div>
+        <div class="sidebar-add-row">
+          <textarea class="sidebar-input" id="reply-input" placeholder="Paste a reply and hit +" rows="3"></textarea>
+          <button class="btn-add" onclick="addReply()" title="Add reply">+</button>
+        </div>
+      </div>
+      <div class="sidebar-progress">
+        <div class="sidebar-progress-row">
+          <span class="sidebar-progress-text" id="progress-text">0 of 0 tagged</span>
+          <span class="sidebar-progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="sidebar-progress-track">
+          <div class="sidebar-progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebar-list">
+        <div class="sidebar-empty" id="sidebar-empty">
+          <div class="sidebar-empty-icon">✉️</div>
+          <p>Paste your first reply above to get started.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN PANEL -->
+    <main class="main-panel">
+
+      <!-- TAB 1 -->
+      <div class="panel-view active" id="tab-add">
+        <div class="panel-empty">
+          <div class="panel-empty-icon">✉️</div>
+          <h3>Paste your first reply</h3>
+          <p>Type or paste an email reply into the sidebar, hit +, and it will appear in your list ready to tag.</p>
+          <p style="font-size:12px; color:#aaa; margin-top:8px;">Tip: use Ctrl+Enter to add quickly.</p>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="panel-view" id="tab-categorise">
+        <div class="panel-empty" id="categorise-empty">
+          <div class="panel-empty-icon">👈</div>
+          <h3>Select a reply to tag</h3>
+          <p>Click any reply in the sidebar to open it here and tag it with a category and theme.</p>
+        </div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="panel-view" id="tab-dashboard">
+        <div class="panel-dashboard">
+          <div class="panel-header">
+            <div class="panel-eyebrow">Step three</div>
+            <h2 class="panel-title">Your Inbox Dashboard</h2>
+            <p class="panel-desc">Real patterns from real replies.</p>
+            <div class="panel-sep"></div>
+          </div>
+          <div class="dash-stats">
+            <div class="dash-stat"><div class="dash-stat-num" id="dash-total">0</div><div class="dash-stat-label">Total Replies</div></div>
+            <div class="dash-stat"><div class="dash-stat-num" id="dash-tagged">0</div><div class="dash-stat-label">Fully Tagged</div></div>
+            <div class="dash-stat"><div class="dash-stat-num" id="dash-top-cat">--</div><div class="dash-stat-label">Top Category</div></div>
+            <div class="dash-stat"><div class="dash-stat-num" id="dash-top-theme">--</div><div class="dash-stat-label">Top Theme</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart-card"><h4>Categories</h4><div id="cat-chart"><p style="font-size:12px;color:var(--muted)">No data yet.</p></div></div>
+            <div class="dash-chart-card"><h4>Themes</h4><div id="theme-chart"><p style="font-size:12px;color:var(--muted)">No data yet.</p></div></div>
+          </div>
+          <div style="margin-top:24px;">
+            <button class="btn btn-primary" onclick="switchTab('tab-report')">Go to Revenue Report →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4 -->
+      <div class="panel-view" id="tab-report">
+        <div class="panel-report">
+          <div class="panel-header">
+            <div class="panel-eyebrow">Step four</div>
+            <h2 class="panel-title">Your Revenue Report</h2>
+            <p class="panel-desc">Here is what to focus on next -- in your messaging, sales page, and content.</p>
+            <div class="panel-sep"></div>
+          </div>
+          <div id="insights-container">
+            <div class="panel-empty" style="padding:40px 0;">
+              <div class="panel-empty-icon">📊</div>
+              <h3>Tag some replies first</h3>
+              <p>Your personalised revenue report appears once you have tagged at least a few replies.</p>
+              <button class="btn btn-pink" onclick="switchTab('tab-categorise')" style="margin-top:4px;">Go to Categorise</button>
+            </div>
+          </div>
+          <div id="report-export" style="display:none;">
+            <div class="report-export-head">
+              <h4>Export Your Report</h4>
+              <p>Copy the full report to paste into a doc, Notion, or Slack.</p>
+              <textarea class="report-textarea" id="report-text" readonly></textarea>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-pink" onclick="copyReport()">Copy Report →</button>
+                <button class="btn btn-outline" onclick="resetAll()">Clear Session</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /split-body -->
+
+</div><!-- /app-body -->
+
+<!-- ── CTA SECTION ── -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <span class="cta-eyebrow">ready to grow?</span>
+    <h2 class="cta-h2">More great email marketing tools are waiting for you inside.</h2>
+    <div class="cta-divider"></div>
+    <p class="cta-body">Join Email Marketing Skool -- the community where women share what's actually working in their inboxes, collaborate to grow their lists, and build their businesses without social media.</p>
+    <a href="https://www.skool.com/email-marketing-skool/about" target="_blank" rel="noopener" class="cta-btn">Join the Community →</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">Kylie Kelly</div>
+    <div class="footer-links">
+      <a href="https://kyliekelly.com/" target="_blank" rel="noopener" class="footer-link">kyliekelly.com</a>
+      <span class="footer-sep">·</span>
+      <a href="https://kyliekelly.com/privacy-policy" target="_blank" rel="noopener" class="footer-link">Privacy Policy &amp; Terms</a>
+    </div>
+    <p class="footer-legal">
+      &copy; 2026 Kylie Kelly &middot; ABN 76 205 632 387 &middot; All rights reserved.<br>
+      This resource is for members of Email Marketing Skool. Educational use only, not financial or legal advice. By using this tool you agree to Kylie Kelly's Terms &amp; Conditions.
+    </p>
+  </div>
+</footer>
+
+<!-- SESSIONS MODAL -->
+<div class="sessions-modal" id="sessions-modal" onclick="handleModalClick(event)">
+  <div class="sessions-panel">
+    <h2>Your Sessions</h2>
+    <p>Save different batches -- by launch, offer, or date.</p>
+    <div class="session-new-row">
+      <input type="text" id="new-session-name" placeholder="e.g. Q2 Launch Replies" maxlength="50" />
+      <button class="btn btn-pink" style="padding:10px 18px;" onclick="createSession()">Create</button>
+    </div>
+    <div class="sessions-list" id="sessions-list"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+  // ── CONSTANTS ──
+  const CATEGORIES = ['Objection','Desire','Confusion','Win','Question','Feedback'];
+  const THEMES = ['Time','Money','Confidence','Overwhelm','Accountability','Clarity','Support','Results','Simplicity','Other'];
+  const CAT_EMOJI  = {'Objection':'🚧','Desire':'✨','Confusion':'🤔','Win':'🏆','Question':'❓','Feedback':'💬'};
+  const THEME_EMOJI = {'Time':'⏰','Money':'💰','Confidence':'💪','Overwhelm':'😰','Accountability':'📌','Clarity':'🔍','Support':'🤝','Results':'📈','Simplicity':'✂️','Other':'💡'};
+
+  // ── SESSION STATE ──
+  let sessions = JSON.parse(localStorage.getItem('iit_sessions') || 'null');
+  if (!sessions) sessions = [{id:'default', name:'Default Session', replies:[]}];
+  let currentSessionId = localStorage.getItem('iit_current_session') || 'default';
+  if (!sessions.find(s => s.id === currentSessionId)) currentSessionId = sessions[0].id;
+  let activeReplyId = null;
+
+  function currentSession() { return sessions.find(s => s.id === currentSessionId) || sessions[0]; }
+
+  function saveAll() {
+    localStorage.setItem('iit_sessions', JSON.stringify(sessions));
+    localStorage.setItem('iit_current_session', currentSessionId);
+    updateAll();
+  }
+
+  // ── TABS ──
+  let currentTab = 'tab-add';
+  function switchTab(id) {
+    document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tabbar-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('btn-' + id).classList.add('active');
+    currentTab = id;
+    if (id === 'tab-categorise' && activeReplyId) renderDetailPanel(activeReplyId);
+  }
+
+  // ── CONFETTI ──
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let confettiPieces = [];
+  let confettiRunning = false;
+
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const CONFETTI_COLORS = ['#e040fb','#9c27b0','#6a1b7a','#f3d6fa','#ffffff','#c800e8','#fdf5ff'];
+
+  function launchConfetti() {
+    resizeCanvas();
+    confettiPieces = [];
+    for (let i = 0; i < 120; i++) {
+      confettiPieces.push({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 80,
+        w: 6 + Math.random() * 8,
+        h: 3 + Math.random() * 5,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.15,
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2 + Math.random() * 3,
+        opacity: 1
+      });
+    }
+    if (!confettiRunning) { confettiRunning = true; animateConfetti(); }
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiPieces = confettiPieces.filter(p => p.opacity > 0.05);
+    confettiPieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed;
+      if (p.y > canvas.height * 0.75) p.opacity -= 0.025;
+      ctx.save();
+      ctx.globalAlpha = p.opacity;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if (confettiPieces.length > 0) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      confettiRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  // ── ADD REPLY ──
+  function addReply() {
+    const ta = document.getElementById('reply-input');
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); return; }
+    const newReply = {id: Date.now(), text, category:'', theme:'', notes:''};
+    currentSession().replies.push(newReply);
+    ta.value = '';
+    activeReplyId = newReply.id;
+    saveAll();
+    launchConfetti();
+    switchTab('tab-categorise');
+  }
+  document.getElementById('reply-input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') addReply();
+  });
+
+  // ── SELECT REPLY ──
+  function selectReply(id) {
+    activeReplyId = id;
+    renderSidebar();
+    switchTab('tab-categorise');
+    renderDetailPanel(id);
+  }
+
+  // ── DELETE REPLY ──
+  function deleteReply(e, id) {
+    e.stopPropagation();
+    currentSession().replies = currentSession().replies.filter(r => r.id !== id);
+    if (activeReplyId === id) activeReplyId = null;
+    saveAll();
+  }
+
+  // ── TAG ──
+  function tagCategory(replyId, cat) {
+    const r = currentSession().replies.find(r => r.id === replyId);
+    if (!r) return;
+    r.category = r.category === cat ? '' : cat;
+    saveAll();
+    renderDetailPanel(replyId);
+  }
+  function tagTheme(replyId, theme) {
+    const r = currentSession().replies.find(r => r.id === replyId);
+    if (!r) return;
+    r.theme = r.theme === theme ? '' : theme;
+    saveAll();
+    renderDetailPanel(replyId);
+  }
+  function updateNotes(replyId, val) {
+    const r = currentSession().replies.find(r => r.id === replyId);
+    if (!r) return;
+    r.notes = val;
+    localStorage.setItem('iit_sessions', JSON.stringify(sessions));
+    updateStats();
+  }
+
+  // ── RENDER SIDEBAR ──
+  function renderSidebar() {
+    const replies = currentSession().replies;
+    const list = document.getElementById('sidebar-list');
+    const empty = document.getElementById('sidebar-empty');
+    const total = replies.length;
+    const tagged = replies.filter(r => r.category && r.theme).length;
+    const pct = total > 0 ? Math.round(tagged/total*100) : 0;
+
+    document.getElementById('progress-text').textContent = tagged + ' of ' + total + ' tagged';
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    if (total === 0) {
+      empty.style.display = 'block';
+      Array.from(list.children).forEach(c => { if (c !== empty) c.remove(); });
+      return;
+    }
+    empty.style.display = 'none';
+    list.querySelectorAll('.reply-row').forEach(c => c.remove());
+
+    replies.forEach((r, i) => {
+      const isTagged = r.category && r.theme;
+      const isActive = r.id === activeReplyId;
+      const row = document.createElement('div');
+      row.className = 'reply-row' + (isTagged ? ' tagged' : '') + (isActive ? ' active' : '');
+      row.onclick = () => selectReply(r.id);
+      let tagsHtml = '';
+      if (r.category) tagsHtml += '<span class="reply-row-tag cat">' + r.category + '</span>';
+      if (r.theme) tagsHtml += '<span class="reply-row-tag theme">' + (THEME_EMOJI[r.theme]||'') + ' ' + r.theme + '</span>';
+      if (!r.category && !r.theme) tagsHtml = '<span class="reply-row-tag empty">Untagged</span>';
+      row.innerHTML =
+        '<div class="reply-row-top"><span class="reply-row-num">Reply ' + (i+1) + '</span><button class="reply-row-del" onclick="deleteReply(event,' + r.id + ')" title="Delete">x</button></div>' +
+        '<div class="reply-row-text">"' + escHtml(r.text) + '"</div>' +
+        '<div class="reply-row-tags">' + tagsHtml + '</div>';
+      list.appendChild(row);
+    });
+  }
+
+  // ── RENDER DETAIL PANEL ──
+  function renderDetailPanel(replyId) {
+    const panel = document.getElementById('tab-categorise');
+    const empty = document.getElementById('categorise-empty');
+    const r = currentSession().replies.find(r => r.id === replyId);
+    if (!r) { empty.style.display = 'flex'; return; }
+    empty.style.display = 'none';
+
+    let detail = document.getElementById('reply-detail-panel');
+    if (!detail) {
+      detail = document.createElement('div');
+      detail.id = 'reply-detail-panel';
+      detail.className = 'panel-detail';
+      panel.appendChild(detail);
+    }
+
+    const replies = currentSession().replies;
+    const idx = replies.indexOf(r) + 1;
+    const pos = replies.indexOf(r);
+    const prevId = pos > 0 ? replies[pos-1].id : null;
+    const nextId = pos < replies.length-1 ? replies[pos+1].id : null;
+
+    const catPills = CATEGORIES.map(c =>
+      '<button class="pill' + (r.category===c ? ' selected-cat':'') + '" onclick="tagCategory(' + r.id + ',\'' + c + '\')">' + (CAT_EMOJI[c]||'') + ' ' + c + '</button>'
+    ).join('');
+    const themePills = THEMES.map(t =>
+      '<button class="pill' + (r.theme===t ? ' selected-theme':'') + '" onclick="tagTheme(' + r.id + ',\'' + t + '\')">' + (THEME_EMOJI[t]||'') + ' ' + t + '</button>'
+    ).join('');
+
+    detail.innerHTML =
+      '<div class="panel-detail-eyebrow">Reply ' + idx + ' of ' + replies.length + '</div>' +
+      '<div class="panel-detail-quote">"' + escHtml(r.text) + '"</div>' +
+      '<div class="panel-detail-section"><div class="panel-detail-label">Category -- what kind of reply is this?</div><div class="pill-row">' + catPills + '</div></div>' +
+      '<div class="panel-detail-section"><div class="panel-detail-label">Theme -- what is it really about?</div><div class="pill-row">' + themePills + '</div></div>' +
+      '<div class="notes-wrap"><label>Action note (optional)</label><textarea class="notes-input" placeholder="e.g. Use in next launch email, add to sales page FAQ..." onchange="updateNotes(' + r.id + ', this.value)">' + escHtml(r.notes||'') + '</textarea></div>' +
+      '<div class="panel-detail-actions">' +
+        (prevId ? '<button class="btn btn-outline" onclick="selectReply(' + prevId + ')">← Previous</button>' : '') +
+        (nextId ? '<button class="btn btn-primary" onclick="selectReply(' + nextId + ')">Next Reply →</button>' : '<button class="btn btn-pink" onclick="switchTab(\'tab-dashboard\')">View Dashboard →</button>') +
+      '</div>';
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── COUNTS ──
+  function getCounts(key) {
+    const counts = {};
+    currentSession().replies.forEach(r => { if (r[key]) counts[r[key]] = (counts[r[key]] || 0) + 1; });
+    return Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  }
+
+  function renderChart(containerId, counts) {
+    const el = document.getElementById(containerId);
+    if (counts.length === 0) { el.innerHTML = '<p style="font-size:12px;color:var(--muted)">No data yet.</p>'; return; }
+    const max = counts[0][1];
+    el.innerHTML = counts.map(([name, count]) =>
+      '<div class="bar-item"><div class="bar-label"><span>' + name + '</span><span class="bar-count">' + count + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + Math.round(count/max*100) + '%"></div></div></div>'
+    ).join('');
+  }
+
+  function updateStats() {
+    const replies = currentSession().replies;
+    const total = replies.length;
+    const tagged = replies.filter(r => r.category && r.theme).length;
+    const uniqueThemes = new Set(replies.map(r => r.theme).filter(Boolean)).size;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-tagged').textContent = tagged;
+    document.getElementById('stat-themes').textContent = uniqueThemes;
+  }
+
+  function renderDashboard() {
+    const replies = currentSession().replies;
+    const catCounts = getCounts('category');
+    const themeCounts = getCounts('theme');
+    document.getElementById('dash-total').textContent = replies.length;
+    document.getElementById('dash-tagged').textContent = replies.filter(r=>r.category&&r.theme).length;
+    document.getElementById('dash-top-cat').textContent = catCounts[0] ? catCounts[0][0].slice(0,7) : '--';
+    document.getElementById('dash-top-theme').textContent = themeCounts[0] ? themeCounts[0][0].slice(0,7) : '--';
+    renderChart('cat-chart', catCounts);
+    renderChart('theme-chart', themeCounts);
+  }
+
+  // ── INSIGHTS ──
+  const INSIGHTS = {
+    'Time':           {title:'⏰ Time is on their mind',               body:"Your audience is worried about how long this takes. Add time-related messaging to your sales page: In just X hours a week... Consider testimonials that highlight quick wins or time savings. Make your offer feel light, not heavy."},
+    'Money':          {title:'💰 Money is a real concern',             body:"Price resistance is showing up. Add ROI proof to your sales page -- what does staying stuck actually cost them? Include payment plan options, testimonials that mention financial outcomes, and clear ROI language like: one client paid for the whole program."},
+    'Confidence':     {title:'💪 They need a confidence boost',        body:"Your audience doesn't fully believe they can do this. Create a sequence of confidence-building emails before a launch. Highlight students just like you stories. Reduce technical barriers and make the first win feel very achievable."},
+    'Overwhelm':      {title:'😰 The offer feels like too much',       body:"Simplify your messaging. Focus on the one core promise, not every module. Try a less-is-more sales page approach. Use language like we keep it simple and show that you've already done the hard thinking for them."},
+    'Accountability': {title:'📌 They want to be held accountable',    body:"Emphasise the support structure in your program -- check-ins, community, or direct access to you. Add copy that highlights consistency and follow-through: you won't fall behind because we don't let you. This is a strong reason to join now."},
+    'Clarity':        {title:'🔍 They are unclear on the transformation',body:"Your audience isn't sure what they'll have after the program. Revisit your core promise and the before-and-after on your sales page. Run a simple objection sequence in your email to pre-answer the key questions."},
+    'Support':        {title:'🤝 Connection and support matter',       body:"Lean into the community and coaching elements. Highlight group calls, Q&A, or peer support. People are buying access to you and the group -- make sure that's front and centre in your messaging."},
+    'Results':        {title:'📈 They want to see results',            body:"Add more proof. Case studies, before-and-after screenshots, quick wins from past students. Consider a results-by-week-2 type of testimonial. Show that the program delivers, and quickly."},
+    'Simplicity':     {title:'✂️ They want simple and clear',          body:"Cut the noise in your offer. Strip back the curriculum description. Lead with the single outcome they want, then explain how you get there. If your offer has a lot of bonuses or modules, that could be creating confusion rather than value."},
+    'Win':            {title:'🏆 You have wins -- use them',           body:"Your inbox has wins in it. Turn them into testimonials now. Ask those clients for a written quote or a 2-minute video. A reply like this changed everything for me is pure gold -- get permission to use it and add it to your sales page."},
+    'Confusion':      {title:'🤔 Confusion is costing you sales',      body:"When people are confused, they don't buy. Revisit your sales page offer promise, your onboarding sequence, or your module titles. Run an FAQ email or create a clarity sequence. Your messaging needs a tune-up in the specifics."},
+    'Objection':      {title:'🚧 Objections are coming up',            body:"These are the exact words to use in your pre-launch emails. An objection in your inbox is content gold. Write a dedicated email that answers each one head-on. Your open rates will spike because this is exactly what they're thinking."},
+    'Desire':         {title:'✨ Desire is there -- now close it',     body:"People want what you're selling. Use their exact language in your sales page and email copy. Mirror their desire back to them. Now is a great time to run a focused campaign or open cart -- the audience is warmed up."},
+    'Question':       {title:'❓ Questions point to sales page gaps',  body:"Every question is a gap in your sales page or onboarding. Create an FAQ section, write an email series that pre-answers objections, or run a live Q&A. Better yet -- answer the question in a short email to your whole list."},
+    'Feedback':       {title:'💬 Feedback is your future roadmap',     body:"Your audience is telling you what to build next, what to improve, and what they love. Categorise this feedback by topic and use it for your next launch angle. Feedback from paying clients is the most valuable market research you'll ever do."}
+  };
+
+  function buildSummary(replies, catCounts, themeCounts) {
+    const total = replies.length;
+    if (total === 0) return '';
+    const topThemes = themeCounts.slice(0,2).map(([k]) => k);
+    const topCat = catCounts[0] ? catCounts[0][0] : null;
+    let s = 'Across ' + total + ' ' + (total===1?'reply':'replies') + ' in this session';
+    if (topThemes.length) s += ', your audience\'s biggest ' + (topThemes.length===1?'theme was':'themes were') + ' ' + topThemes.join(' and ');
+    if (topCat) s += ', with ' + topCat + ' being the most common category';
+    return s + '.';
+  }
+
+  function renderReport() {
+    const replies = currentSession().replies;
+    const catCounts = getCounts('category');
+    const themeCounts = getCounts('theme');
+    const catMap = Object.fromEntries(catCounts);
+    const themeMap = Object.fromEntries(themeCounts);
+    const totalTagged = replies.filter(r => r.category && r.theme).length;
+    const container = document.getElementById('insights-container');
+    const exportSection = document.getElementById('report-export');
+
+    if (totalTagged === 0) {
+      container.innerHTML = '<div class="panel-empty" style="padding:40px 0;"><div class="panel-empty-icon">📊</div><h3>Tag some replies first</h3><p>Your personalised revenue report appears once you have tagged at least a few replies.</p><button class="btn btn-pink" onclick="switchTab(\'tab-categorise\')" style="margin-top:4px;">Go to Categorise</button></div>';
+      exportSection.style.display = 'none';
+      return;
+    }
+
+    let shown = [];
+    THEMES.forEach(t => { if (themeMap[t] && INSIGHTS[t]) shown.push({key:t, count:themeMap[t], ...INSIGHTS[t]}); });
+    ['Win','Confusion','Objection','Desire','Question','Feedback'].forEach(c => {
+      if (catMap[c] && INSIGHTS[c]) shown.push({key:c, count:catMap[c], ...INSIGHTS[c]});
+    });
+    shown.sort((a,b) => b.count-a.count);
+    const seen = new Set();
+    shown = shown.filter(s => { if(seen.has(s.key)) return false; seen.add(s.key); return true; });
+
+    const summary = buildSummary(replies, catCounts, themeCounts);
+    let html = '';
+    if (summary) html += '<div class="report-summary-box"><div class="report-summary-label">Session Summary</div><div class="report-summary-text">' + summary + '</div></div>';
+    html += shown.map(s => '<div class="insight-block"><div class="insight-block-title">' + s.title + ' <span style="color:var(--muted);font-weight:400">(' + s.count + ' ' + (s.count===1?'reply':'replies') + ')</span></div><p>' + s.body + '</p></div>').join('');
+    container.innerHTML = html;
+    exportSection.style.display = 'block';
+
+    const date = new Date().toLocaleDateString('en-AU', {day:'numeric', month:'long', year:'numeric'});
+    const sess = currentSession();
+    let txt = 'INBOX INTELLIGENCE REPORT\nSession: ' + sess.name + '\nGenerated: ' + date + '\n\n';
+    if (summary) txt += summary + '\n\n';
+    txt += 'TOP CATEGORIES: ' + catCounts.slice(0,3).map(([k,v]) => k + ' (' + v + ')').join(', ') + '\n';
+    txt += 'TOP THEMES: ' + themeCounts.slice(0,3).map(([k,v]) => k + ' (' + v + ')').join(', ') + '\n\n';
+    txt += 'REVENUE INSIGHTS\n\n';
+    txt += shown.map(s => s.title + '\n' + s.body).join('\n\n');
+    const noted = replies.filter(r => r.notes && r.notes.trim());
+    if (noted.length) { txt += '\n\nACTION NOTES\n'; noted.forEach((r,i) => { txt += '\n' + (i+1) + '. ' + r.notes.trim(); }); }
+    txt += '\n\n---\nCreated with the Inbox Intelligence Tool';
+    document.getElementById('report-text').value = txt;
+  }
+
+  // ── SESSIONS ──
+  function openSessions() { renderSessionsList(); document.getElementById('sessions-modal').classList.add('open'); }
+  function closeSessions() { document.getElementById('sessions-modal').classList.remove('open'); }
+  function handleModalClick(e) { if (e.target === document.getElementById('sessions-modal')) closeSessions(); }
+
+  function renderSessionsList() {
+    const list = document.getElementById('sessions-list');
+    list.innerHTML = sessions.map(s => {
+      const isCurrent = s.id === currentSessionId;
+      const count = s.replies.length;
+      const tagged = s.replies.filter(r => r.category && r.theme).length;
+      return '<div class="session-item' + (isCurrent?' current':'') + '" onclick="switchSession(\'' + s.id + '\')">' +
+        '<div class="session-item-icon">📂</div>' +
+        '<div class="session-item-info"><div class="session-item-name">' + escHtml(s.name) + '</div><div class="session-item-meta">' + count + ' replies &middot; ' + tagged + ' tagged</div></div>' +
+        (isCurrent ? '<span class="session-item-badge">Active</span>' : '') +
+        (sessions.length > 1 ? '<button class="session-del-btn" onclick="deleteSession(event,\'' + s.id + '\')">x</button>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function createSession() {
+    const input = document.getElementById('new-session-name');
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    const id = 'sess_' + Date.now();
+    sessions.push({id, name, replies:[]});
+    input.value = '';
+    switchSession(id);
+    renderSessionsList();
+  }
+
+  function switchSession(id) {
+    currentSessionId = id;
+    activeReplyId = null;
+    const detail = document.getElementById('reply-detail-panel');
+    if (detail) detail.remove();
+    document.getElementById('categorise-empty').style.display = 'flex';
+    saveAll();
+    closeSessions();
+  }
+
+  function deleteSession(e, id) {
+    e.stopPropagation();
+    const sess = sessions.find(s => s.id === id);
+    if (!sess || !confirm('Delete "' + sess.name + '"? This cannot be undone.')) return;
+    sessions = sessions.filter(s => s.id !== id);
+    if (currentSessionId === id) currentSessionId = sessions[0].id;
+    saveAll();
+    renderSessionsList();
+  }
+
+  function copyReport() {
+    const ta = document.getElementById('report-text');
+    ta.select();
+    document.execCommand('copy');
+    showToast('Report copied to clipboard');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function resetAll() {
+    if (!confirm('Clear all replies in this session? This cannot be undone.')) return;
+    currentSession().replies = [];
+    activeReplyId = null;
+    const detail = document.getElementById('reply-detail-panel');
+    if (detail) detail.remove();
+    saveAll();
+    switchTab('tab-add');
+  }
+
+  function updateAll() {
+    updateStats();
+    renderSidebar();
+    renderDashboard();
+    renderReport();
+    document.getElementById('nav-session-name').textContent = currentSession().name;
+    if (activeReplyId && currentTab === 'tab-categorise') renderDetailPanel(activeReplyId);
+  }
+
+  // ── INIT / MIGRATE ──
+  const oldReplies = localStorage.getItem('iit_replies');
+  if (oldReplies) {
+    try {
+      const parsed = JSON.parse(oldReplies);
+      if (parsed.length > 0) { sessions[0].replies = parsed; localStorage.removeItem('iit_replies'); saveAll(); }
+    } catch(e) {}
+  }
+  updateAll();
+</script>
+</body>
+</html>
